@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PocketLab: Offline AI Research Reference for iOS</title>
+  <meta name="description" content="PocketLab by Meridian Labs: air-gapped iOS 17/18 Safari research PWA with deterministic BM25F + character-trigram retrieval, multi-query comparison synthesis, IndexedDB packs, and quote-span grounding.">
+  <meta name="theme-color" content="#cbd0d8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PocketLab">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23cbd0d8'/%3E%3Crect x='6' y='6' width='52' height='52' fill='%23eaedf1' stroke='%23161b26' stroke-width='3'/%3E%3Ctext x='13' y='43' font-family='sans-serif' font-size='26' font-weight='700' fill='%23161b26'%3EPL%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23cbd0d8'/%3E%3Crect x='16' y='16' width='148' height='148' fill='%23eaedf1' stroke='%23161b26' stroke-width='4'/%3E%3Cline x1='32' y1='50' x2='148' y2='50' stroke='%23a21c5b' stroke-width='6'/%3E%3Ctext x='32' y='112' font-family='sans-serif' font-size='52' font-weight='700' fill='%23161b26'%3EPL%3C/text%3E%3C/svg%3E">
+  <meta property="og:title" content="PocketLab: Offline AI Research Reference for iOS">
+  <meta property="og:description" content="Curated primary-source corpus, deterministic BM25F + trigram synthesis, verbatim quote-span verification, zero network calls in iOS Airplane Mode.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./proof/og-1405.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a href="./" class="brand-title">PocketLab</a>
+        <span class="brand-sub">iOS offline research reference by Meridian Labs (<span id="corpus-count-num" class="num-inline">188</span> passages)</span>
+      </div>
+      <div class="topbar-controls">
+        <span id="offline-status-tag" class="status-tag" data-offline="false">Offline cache armed, 0 network calls</span>
+        <button type="button" id="toggle-importer-btn" class="btn btn--sm" aria-expanded="false" aria-controls="importer-panel">Import pack</button>
+        <a href="https://poidh.xyz/base/bounty/1405" class="btn btn--sm" rel="noopener">Base bounty #1405</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="query-band" aria-label="Offline research query console">
+    <div class="container">
+      <form id="query-form" class="query-form" role="search">
+        <label for="query-input" class="visually-hidden">Research question, comparison, or statutory citation</label>
+        <input
+          id="query-input"
+          class="query-input"
+          type="search"
+          name="q"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          value="Compare ChaCha20-Poly1305 vs AES-256-GCM on mobile silicon"
+          placeholder="Ask a comparison, protocol, equation, or case question offline..."
+        >
+        <button type="submit" class="btn btn--primary">Synthesize</button>
+        <button type="button" id="clear-query-btn" class="btn">Clear</button>
+      </form>
+
+      <div class="toolbar-row">
+        <div class="domain-tabs" role="tablist" aria-label="Knowledge pack filter">
+          <button type="button" role="tab" class="tab-btn" data-domain="all" aria-selected="true">All packs</button>
+          <button type="button" role="tab" class="tab-btn" data-domain="crypto" aria-selected="false">Cryptography</button>
+          <button type="button" role="tab" class="tab-btn" data-domain="law" aria-selected="false">Law</button>
+          <button type="button" role="tab" class="tab-btn" data-domain="med" aria-selected="false">Medicine</button>
+          <button type="button" role="tab" class="tab-btn" data-domain="ops" aria-selected="false">Field ops</button>
+          <button type="button" role="tab" class="tab-btn" data-domain="phys" aria-selected="false">Physics</button>
+        </div>
+        <div class="engine-toggle-wrap">
+          <button type="button" id="webgpu-toggle" class="btn btn--sm" aria-pressed="false">WebGPU writer: opt-in</button>
+        </div>
+      </div>
+
+      <div class="preset-strip" aria-label="Benchmark queries">
+        <span class="field-label">Sample queries:</span>
+        <button type="button" class="preset-chip" data-chip-domain="all" data-query="Compare ChaCha20-Poly1305 vs AES-256-GCM on mobile silicon">ChaCha20 vs AES</button>
+        <button type="button" class="preset-chip" data-chip-domain="all" data-query="Compare Riley v. California vs Carpenter cellphone location warrants">Riley vs Carpenter</button>
+        <button type="button" class="preset-chip" data-chip-domain="all" data-query="HAPE vs HACE high-altitude edema treatment protocol">Altitude edema</button>
+        <button type="button" class="preset-chip" data-chip-domain="all" data-query="LiFePO4 vs NMC sub-zero lithium battery charging cutoff">Sub-zero lithium</button>
+        <button type="button" class="preset-chip" data-chip-domain="all" data-query="Shannon-Hartley channel capacity Eb/N0 limit dB">Shannon limit</button>
+      </div>
+
+      <div id="importer-panel" class="importer-panel" hidden>
+        <h2>Local IndexedDB knowledge pack importer</h2>
+        <div class="importer-grid">
+          <div>
+            <label for="pack-textarea" class="field-label">Paste JSON passage array or Markdown headings (`# Title` and `- Bullet`), stored strictly on-device in Safari IndexedDB:</label>
+            <textarea id="pack-textarea" class="pack-textarea" placeholder='[{"id":"USER-001","title":"Custom Protocol","source":"Field Manual","citation":"Sec 1","bullets":["Key fact"],"body":"Full offline passage text."}]'></textarea>
+            <div class="importer-actions">
+              <button type="button" id="run-import-btn" class="btn btn--primary btn--sm">Import pack</button>
+              <button type="button" id="load-sample-pack-btn" class="btn btn--sm">Sample pack</button>
+              <button type="button" id="clear-packs-btn" class="btn btn--sm">Reset packs</button>
+            </div>
+          </div>
+          <div>
+            <p class="sheet-meta" id="custom-pack-status">0 custom passages in IndexedDB</p>
+            <p class="sheet-meta" id="import-feedback">Add to Home Screen on iOS 17 or 18 Safari for standalone full-screen offline operation with zero network calls.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="workbench-wrap">
+    <div class="container workbench">
+      <article class="sheet" id="answer-sheet" aria-live="polite">
+        <div class="sheet-header">
+          <h1>Cited offline synthesis</h1>
+          <span id="sheet-query-mode" class="sheet-meta">Multi-query comparative synthesis</span>
+        </div>
+
+        <div id="state-loading" class="state-region" hidden>
+          <div class="skeleton-bar"></div>
+          <div class="skeleton-bar"></div>
+          <div class="skeleton-bar skeleton-bar--short"></div>
+        </div>
+
+        <div id="state-empty" class="state-region" hidden>
+          <h2>No matching offline passages</h2>
+          <p class="synthesis-lead">Enter a technical question, multi-entity comparison, or statutory reference across cryptography, law, emergency medicine, field engineering, or physics.</p>
+          <div class="importer-actions">
+            <button type="button" id="empty-sample-btn" class="btn btn--primary btn--sm">Sample comparison</button>
+          </div>
+        </div>
+
+        <div id="state-error" class="state-region" hidden>
+          <div class="state-error-box">
+            <h2>Offline engine warning</h2>
+            <p id="state-error-message" class="synthesis-lead">Unable to evaluate query against local index.</p>
+          </div>
+        </div>
+
+        <div id="state-full">
+          <div class="ledger-grid" role="region" aria-label="Quote-span grounding verification">
+            <div class="ledger-cell">
+              <span class="ledger-label">Quote-span verifier</span>
+              <span id="ledger-grounding" class="ledger-value">100% verified offline</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="ledger-label">Grounded spans</span>
+              <span id="ledger-spans" class="ledger-value">4/4</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="ledger-label">Local retrieval</span>
+              <span id="ledger-latency" class="ledger-value">1.8 ms</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="ledger-label">Remote calls</span>
+              <span id="ledger-network" class="ledger-value">0 requests</span>
+            </div>
+          </div>
+
+          <section class="synthesis-section" aria-labelledby="exec-answer-head">
+            <h2 id="exec-answer-head">Direct answer</h2>
+            <p id="synthesis-lead" class="synthesis-lead">
+              ChaCha20-Poly1305 uses pure 32-bit Add-Rotate-Xor operations free of lookup tables, keeping software execution constant-time on mobile cores without hardware AES instructions, whereas hardware crypto engines favor AES-256-GCM.
+              <button type="button" class="cite-ref" data-cite-idx="1" aria-pressed="true">[1]</button>
+            </p>
+            <ul id="findings-list" class="findings-list">
+              <li>Reusing a 96-bit nonce under the same AES-GCM key exposes the authentication subkey in polynomial time. <button type="button" class="cite-ref" data-cite-idx="1">[1]</button></li>
+              <li>ChaCha20-Poly1305 executes 20 quarter-rounds without cache-timing table lookups in software. <button type="button" class="cite-ref" data-cite-idx="1">[1]</button></li>
+            </ul>
+          </section>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>Comparative evidence matrix</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Cited passage</th>
+                  <th scope="col">Primary operational rule</th>
+                  <th scope="col" class="num">Relevance</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody">
+                <tr>
+                  <td>
+                    <button type="button" class="cite-ref" data-cite-idx="1">[1]</button>
+                    <span class="row-title">ChaCha20-Poly1305 vs AES-256-GCM on mobile silicon</span>
+                    <span class="row-sub"> Cryptography standard, RFC 8439 section 2.8</span>
+                  </td>
+                  <td>Constant-time 32-bit ARX avoids software cache side channels on unaccelerated cores; hardware crypto instructions favor AES-256-GCM.</td>
+                  <td class="num">99.2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>Retrieved primary sources (tap row to inspect verbatim text)</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="num">Cite</th>
+                  <th scope="col">Passage</th>
+                  <th scope="col">Standard or citation</th>
+                  <th scope="col" class="num">BM25F</th>
+                </tr>
+              </thead>
+              <tbody id="sources-tbody">
+                <tr class="source-row is-selected" data-cite-idx="1" tabindex="0">
+                  <td class="num">[1]</td>
+                  <td>
+                    <span class="row-title">ChaCha20-Poly1305 vs AES-256-GCM on mobile silicon</span>
+                    <span class="row-sub">Cryptography reference pack, entry 002</span>
+                  </td>
+                  <td>RFC 8439 section 2.8</td>
+                  <td class="num">24.80</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <aside class="sheet reader-panel" id="passage-reader" aria-labelledby="reader-title">
+        <div class="sheet-header">
+          <h2>Primary-source passage <span id="reader-cite-num" class="num-inline">[1]</span></h2>
+          <span id="reader-doc-id" class="sheet-meta">Entry 002</span>
+        </div>
+
+        <div class="reader-citation-box">
+          <h3 id="reader-title">ChaCha20-Poly1305 vs AES-256-GCM on mobile silicon</h3>
+          <span id="reader-source" class="reader-source-line">Cryptography and Systems Security: RFC 8439</span>
+          <span id="reader-citation" class="reader-cite-code">Authority: RFC 8439 section 2.8 and NIST SP 800-38D</span>
+        </div>
+
+        <p id="reader-prose" class="reader-prose">
+          ChaCha20-Poly1305 achieves constant-time software execution via 32-bit Add-Rotate-Xor operations without lookup tables, eliminating cache-timing side channels on low-power ARM microcontrollers while remaining competitive with hardware-accelerated AES-256-GCM on modern Apple Silicon.
+        </p>
+
+        <ul id="reader-bullets" class="reader-bullets">
+          <li>20-round ARX stream cipher paired with Poly1305 one-time authenticator</li>
+          <li>Zero table lookups in software, preventing cache-timing leakage</li>
+        </ul>
+
+        <div class="reader-footer">
+          <span class="sheet-meta">Verbatim local passage</span>
+          <button type="button" id="copy-citation-btn" class="btn btn--sm">Copy citation</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>PocketLab v1.0, built by Meridian Labs (MIT License). Zero telemetry, zero external fonts, zero remote API calls.</span>
+      <div class="footer-links">
+        <a href="https://poidh.xyz/base/bounty/1405" rel="noopener">POIDH Base #1405</a>
+        <a href="./manifest.webmanifest">iOS PWA manifest</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./corpus.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
