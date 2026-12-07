@@ -1,0 +1,26 @@
+{
+  "name": "PocketLab — Offline Research Reference for iOS",
+  "short_name": "PocketLab",
+  "description": "Offline AI research reference for iOS Safari by Meridian Labs: BM25F + character-trigram retrieval, multi-query comparison synthesis, IndexedDB packs, and 100% quote-span grounding with zero network requests.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#cbd0d8",
+  "theme_color": "#cbd0d8",
+  "categories": ["reference", "education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%23cbd0d8'/%3E%3Crect x='18' y='18' width='156' height='156' fill='%23eaedf1' stroke='%23161b26' stroke-width='4'/%3E%3Cline x1='36' y1='54' x2='156' y2='54' stroke='%23a21c5b' stroke-width='6'/%3E%3Ctext x='36' y='118' font-family='sans-serif' font-size='56' font-weight='700' fill='%23161b26'%3EPL%3C/text%3E%3Ctext x='36' y='148' font-family='monospace' font-size='20' font-weight='500' fill='%23434a57'%3E%5B1%5D%20OFFLINE%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23cbd0d8'/%3E%3Crect x='48' y='48' width='416' height='416' fill='%23eaedf1' stroke='%23161b26' stroke-width='10'/%3E%3Cline x1='96' y1='144' x2='416' y2='144' stroke='%23a21c5b' stroke-width='14'/%3E%3Ctext x='96' y='312' font-family='sans-serif' font-size='148' font-weight='700' fill='%23161b26'%3EPL%3C/text%3E%3Ctext x='96' y='392' font-family='monospace' font-size='52' font-weight='500' fill='%23434a57'%3E%5B1%5D%20OFFLINE%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
